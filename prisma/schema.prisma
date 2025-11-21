@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Banknote {
+  id            String  @id @default(cuid())
+  title         String
+  country       String
+  year          Int
+  denomination  String
+  currency      String
+  pick          String?
+  charlton      String?
+  signatures    String?
+  printer       String?
+  gradeAgency   String
+  gradeValue    Int
+  gradeMod      String?
+  certNo        String?
+  serial        String?
+  prefix        String?
+  condition     String?
+  provenance    String?
+  askPrice      Int      // cents (EUR)
+  images        String    // comma-separated image URLs
+  status        String   // draft | listed | sold
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  offers        Offer[]
+}
+
+model Offer {
+  id          String   @id @default(cuid())
+  banknoteId  String
+  email       String
+  amount      Int      // cents EUR
+  status      String   // pending | countered | accepted | rejected
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  banknote    Banknote @relation(fields: [banknoteId], references: [id], onDelete: Cascade)
+}
+
+model Order {
+  id          String   @id @default(cuid())
+  banknoteId  String
+  email       String
+  total       Int
+  paymentStatus String // unpaid|paid|refunded
+  shipping    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
